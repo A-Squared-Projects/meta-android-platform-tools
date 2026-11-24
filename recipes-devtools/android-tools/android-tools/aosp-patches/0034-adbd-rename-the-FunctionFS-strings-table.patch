@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alex Kiernan <alex.kiernan@gmail.com>
+Date: Tue, 24 Nov 2026 08:30:00 +0000
+Subject: [PATCH] adbd: rename the FunctionFS strings table
+
+abseil 20260817.0's absl/strings/cord.h forward-declares a global
+`namespace strings`, which protobuf's headers pull into every adbd source,
+so the file-scope `strings` descriptor table in usb_ffs.cpp no longer
+compiles. Name it for what it is.
+
+Upstream-Status: Pending
+AI-Generated: Claude Opus 5.5 (Claude Code)
+Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
+---
+--- a/packages/modules/adb/daemon/usb_ffs.cpp
++++ b/packages/modules/adb/daemon/usb_ffs.cpp
+@@ -235,10 +235,10 @@ static const struct {
+         __le16 code;
+         const char str1[sizeof(STR_INTERFACE_)];
+     } __attribute__((packed)) lang0;
+-} __attribute__((packed)) strings = {
++} __attribute__((packed)) ffs_strings = {
+     .header = {
+         .magic = cpu_to_le32(FUNCTIONFS_STRINGS_MAGIC),
+-        .length = cpu_to_le32(sizeof(strings)),
++        .length = cpu_to_le32(sizeof(ffs_strings)),
+         .str_count = cpu_to_le32(1),
+         .lang_count = cpu_to_le32(1),
+     },
+@@ -294,7 +294,7 @@ bool open_functionfs(android::base::uniq
+             }
+         }
+ 
+-        if (adb_write(control.get(), &strings, sizeof(strings)) < 0) {
++        if (adb_write(control.get(), &ffs_strings, sizeof(ffs_strings)) < 0) {
+             PLOG(ERROR) << "failed to write USB strings";
+             return false;
+         }
