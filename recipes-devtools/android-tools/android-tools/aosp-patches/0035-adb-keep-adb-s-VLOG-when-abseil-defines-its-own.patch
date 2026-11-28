@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alex Kiernan <alex.kiernan@gmail.com>
+Date: Sat, 28 Nov 2026 17:00:00 +0000
+Subject: [PATCH] adb: keep adb's VLOG when abseil defines its own
+
+protobuf 36's headers include absl/log/log.h and vlog_is_on.h, which
+define LOG(), VLOG() and VLOG_IS_ON() of their own:
+
+- VLOG()'s LOG(DEBUG) stops compiling wherever abseil's LOG() won,
+  since abseil has no DEBUG severity. VLOG() now spells out libbase's
+  LOGGING_PREAMBLE and LOG_STREAM, which abseil doesn't define.
+- transport.cpp sees protobuf after adb_trace.h, so there abseil's
+  VLOG() and VLOG_IS_ON() replaced adb's: its trace tags became abseil
+  verbosity levels, ignoring adb_trace_mask, and adbd no longer linked.
+  The two macros now sit outside adb_trace.h's include guard, so a
+  later include of it, as transport.cpp already has, restores adb's.
+
+Upstream-Status: Pending
+AI-Generated: Claude Opus 5.5 (Claude Code)
+Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
+---
+--- a/packages/modules/adb/adb_trace.h
++++ b/packages/modules/adb/adb_trace.h
+@@ -46,15 +46,6 @@ enum AdbTrace {
+     NUM_TRACES,
+ };
+ 
+-#define VLOG_IS_ON(TAG) \
+-    ((adb_trace_mask & (1 << (TAG))) != 0)
+-
+-#define VLOG(TAG)                 \
+-    if (LIKELY(!VLOG_IS_ON(TAG))) \
+-        ;                         \
+-    else                          \
+-        LOG(DEBUG)
+-
+ // You must define TRACE_TAG before using this macro.
+ #define D(...) \
+     VLOG(TRACE_TAG) << android::base::StringPrintf(__VA_ARGS__)
+@@ -66,3 +57,19 @@ void adb_trace_enable(AdbTrace trace_tag
+ std::string get_trace_setting();
+ 
+ #endif /* __ADB_TRACE_H */
++
++// Outside the include guard: abseil's absl/log/log.h and vlog_is_on.h, which
++// protobuf's headers include, define their own VLOG() and VLOG_IS_ON(), so a
++// source that sees protobuf after this header includes it again to have
++// adb's back. VLOG() is libbase's LOG(DEBUG) spelled out, since abseil's
++// LOG() has no DEBUG.
++#undef VLOG_IS_ON
++#define VLOG_IS_ON(TAG) \
++    ((adb_trace_mask & (1 << (TAG))) != 0)
++
++#undef VLOG
++#define VLOG(TAG)                 \
++    if (LIKELY(!VLOG_IS_ON(TAG))) \
++        ;                         \
++    else                          \
++        LOGGING_PREAMBLE(DEBUG) && LOG_STREAM(DEBUG)
