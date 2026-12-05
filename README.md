@@ -9,7 +9,8 @@ android.googlesource.com at one release tag (`AOSP_TAG`, `AOSP_PROJECTS`,
 build in place of Soong (`android-tools/build/`) after applying a patch
 stack (`android-tools/aosp-patches/`).
 
-It replaces meta-oe's `android-tools` (higher layer priority) and masks
+It replaces meta-oe's `android-tools` (it depends on meta-oe, so bitbake
+puts it ahead) and masks
 meta-oe's `android-tools_%.bbappend`. meta-oe's `android-tools-conf` is still
 used.
 
@@ -34,10 +35,12 @@ on GitHub.
   fastdeploy, and Android-only services (logcat, bugreport, package
   installs).
 
-Branches follow OE release series: `main` is for master (blacksail),
+Branches follow OE release series: `main` is for master (garburn),
 `wrynose` for wrynose. They differ only where the oe-core series does (e.g.
 wrynose's `LICENSE` uses `&`, which its oe-core requires, rather than SPDX
-`AND`); changes land on `main` and are merged into `wrynose`.
+`AND`, and its `layer.conf` is in the old `BBFILE_*` form, which its
+bitbake requires, rather than master's `LAYERNAME` form); changes land on
+`main` and are merged into `wrynose`.
 
 ## Where things come from
 
