@@ -80,6 +80,9 @@ OBJECTS_CPP = $(SOURCES_CPP:.cpp=.o)
 SOURCES_CC = $(filter %.cc,$(SOURCES))
 OBJECTS_CC = $(SOURCES_CC:.cc=.o)
 
+# protobuf's headers bring in abseil's LOG()/CHECK() macros; keep libbase's.
+CPPFLAGS += -include build/platform/include/no-abseil-log-macros.h
+
 CPPFLAGS += \
   -D_GNU_SOURCE \
   -DADB_BUILD_ID='"$(ADB_BUILD_ID)"' \

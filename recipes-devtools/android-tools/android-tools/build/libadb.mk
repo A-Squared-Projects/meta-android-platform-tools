@@ -82,6 +82,9 @@ CXXFLAGS += \
   -Wno-missing-field-initializers \
   -Wvla \
 
+# protobuf's headers bring in abseil's LOG()/CHECK() macros; keep libbase's.
+CPPFLAGS += -include build/platform/include/no-abseil-log-macros.h
+
 CPPFLAGS += \
   -DPLATFORM_TOOLS_VERSION='"$(PLATFORM_TOOLS_VERSION)"' \
   -DANDROID_BASE_UNIQUE_FD_DISABLE_IMPLICIT_CONVERSION=1 \

@@ -94,6 +94,9 @@ OBJECTS = $(OBJECTS_CPP) $(OBJECTS_CC)
 CXXFLAGS += \
   -Wno-narrowing \
 
+# protobuf's headers bring in abseil's LOG()/CHECK() macros; keep libbase's.
+CPPFLAGS += -include build/platform/include/no-abseil-log-macros.h
+
 CPPFLAGS += \
   -D_GNU_SOURCE \
   -DADB_BUILD_ID='"$(ADB_BUILD_ID)"' \

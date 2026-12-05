@@ -40,6 +40,9 @@ SOURCES := \
 OBJECTS = $(SOURCES:.cpp=.o)
 
 CXXFLAGS += -fpermissive
+# protobuf's headers bring in abseil's LOG()/CHECK() macros; keep libbase's.
+CPPFLAGS += -include build/platform/include/no-abseil-log-macros.h
+
 CPPFLAGS += \
   -D_FILE_OFFSET_BITS=64 \
   -DADB_BUILD_ID='"$(ADB_BUILD_ID)"' \
