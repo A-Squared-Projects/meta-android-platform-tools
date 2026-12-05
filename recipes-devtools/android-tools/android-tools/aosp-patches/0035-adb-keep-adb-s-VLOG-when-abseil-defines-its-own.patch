@@ -3,16 +3,17 @@ From: Alex Kiernan <alex.kiernan@gmail.com>
 Date: Sat, 28 Nov 2026 17:00:00 +0000
 Subject: [PATCH] adb: keep adb's VLOG when abseil defines its own
 
-protobuf 36's headers include absl/log/log.h and vlog_is_on.h, which
-define LOG(), VLOG() and VLOG_IS_ON() of their own:
+protobuf 36's headers include absl/log/log.h, which defines LOG(),
+VLOG() and DLOG() of its own:
 
-- VLOG()'s LOG(DEBUG) stops compiling wherever abseil's LOG() won,
-  since abseil has no DEBUG severity. VLOG() now spells out libbase's
+- adb's trace macros end in LOG(VERBOSE), LOG(DEBUG) and so on, which
+  stop compiling wherever abseil's LOG() won, since abseil has no
+  VERBOSE or DEBUG severity. They now spell out libbase's
   LOGGING_PREAMBLE and LOG_STREAM, which abseil doesn't define.
 - transport.cpp sees protobuf after adb_trace.h, so there abseil's
-  VLOG() and VLOG_IS_ON() replaced adb's: its trace tags became abseil
+  VLOG() and DLOG() replaced adb's: its trace tags became abseil
   verbosity levels, ignoring adb_trace_mask, and adbd no longer linked.
-  The two macros now sit outside adb_trace.h's include guard, so a
+  Those two macros now sit outside adb_trace.h's include guard, so a
   later include of it, as transport.cpp already has, restores adb's.
 
 Upstream-Status: Pending
@@ -21,39 +22,65 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 ---
 --- a/packages/modules/adb/adb_trace.h
 +++ b/packages/modules/adb/adb_trace.h
-@@ -46,15 +46,6 @@ enum AdbTrace {
-     NUM_TRACES,
- };
+@@ -49,35 +49,23 @@ enum AdbTrace {
+ #define ADB_TRACE_IS_ON(TAG, SEVERITY) \
+     (((adb_trace_mask & (1 << (TAG))) != 0) && (SEVERITY >= adb_trace_severity[TAG]))
  
--#define VLOG_IS_ON(TAG) \
--    ((adb_trace_mask & (1 << (TAG))) != 0)
+-#define VLOG(TAG)                                              \
+-    if (LIKELY(!ADB_TRACE_IS_ON(TAG, android::base::VERBOSE))) \
+-        ;                                                      \
+-    else                                                       \
+-        LOG(VERBOSE)
 -
--#define VLOG(TAG)                 \
--    if (LIKELY(!VLOG_IS_ON(TAG))) \
--        ;                         \
--    else                          \
+-#define DLOG(TAG)                                            \
+-    if (LIKELY(!ADB_TRACE_IS_ON(TAG, android::base::DEBUG))) \
+-        ;                                                    \
+-    else                                                     \
 -        LOG(DEBUG)
 -
- // You must define TRACE_TAG before using this macro.
- #define D(...) \
-     VLOG(TRACE_TAG) << android::base::StringPrintf(__VA_ARGS__)
-@@ -66,3 +57,19 @@ void adb_trace_enable(AdbTrace trace_tag
+ #define ILOG(TAG)                                             \
+     if (UNLIKELY(!ADB_TRACE_IS_ON(TAG, android::base::INFO))) \
+         ;                                                     \
+     else                                                      \
+-        LOG(INFO)
++        LOGGING_PREAMBLE(INFO) && LOG_STREAM(INFO)
+ 
+ #define WLOG(TAG)                                                \
+     if (UNLIKELY(!ADB_TRACE_IS_ON(TAG, android::base::WARNING))) \
+         ;                                                        \
+     else                                                         \
+-        LOG(WARNING)
++        LOGGING_PREAMBLE(WARNING) && LOG_STREAM(WARNING)
+ 
+ #define ELOG(TAG)                                              \
+     if (UNLIKELY(!ADB_TRACE_IS_ON(TAG, android::base::ERROR))) \
+         ;                                                      \
+     else                                                       \
+-        LOG(ERROR)
++        LOGGING_PREAMBLE(ERROR) && LOG_STREAM(ERROR)
+ 
+ extern int adb_trace_mask;
+ extern android::base::LogSeverity adb_trace_severity[NUM_TRACES];
+@@ -89,3 +77,22 @@ void adb_trace_enable(AdbTrace trace_tag
  std::string get_trace_setting();
  
  #endif /* __ADB_TRACE_H */
 +
-+// Outside the include guard: abseil's absl/log/log.h and vlog_is_on.h, which
-+// protobuf's headers include, define their own VLOG() and VLOG_IS_ON(), so a
-+// source that sees protobuf after this header includes it again to have
-+// adb's back. VLOG() is libbase's LOG(DEBUG) spelled out, since abseil's
-+// LOG() has no DEBUG.
-+#undef VLOG_IS_ON
-+#define VLOG_IS_ON(TAG) \
-+    ((adb_trace_mask & (1 << (TAG))) != 0)
-+
++// Outside the include guard: abseil's absl/log/log.h, which protobuf's
++// headers include, defines its own VLOG() and DLOG(), so a source that sees
++// protobuf after this header includes it again to have adb's back. These and
++// the other trace macros spell out libbase's LOG(), since abseil's LOG() may
++// have replaced it and has no VERBOSE or DEBUG.
 +#undef VLOG
-+#define VLOG(TAG)                 \
-+    if (LIKELY(!VLOG_IS_ON(TAG))) \
-+        ;                         \
-+    else                          \
++#define VLOG(TAG)                                              \
++    if (LIKELY(!ADB_TRACE_IS_ON(TAG, android::base::VERBOSE))) \
++        ;                                                      \
++    else                                                       \
++        LOGGING_PREAMBLE(VERBOSE) && LOG_STREAM(VERBOSE)
++
++#undef DLOG
++#define DLOG(TAG)                                            \
++    if (LIKELY(!ADB_TRACE_IS_ON(TAG, android::base::DEBUG))) \
++        ;                                                    \
++    else                                                     \
 +        LOGGING_PREAMBLE(DEBUG) && LOG_STREAM(DEBUG)

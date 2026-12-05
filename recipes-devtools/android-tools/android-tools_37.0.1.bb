@@ -22,11 +22,12 @@ SRC_URI = " \
     file://build;subdir=${BP} \
     file://android-tools-adbd.service \
 "
-AOSP_TAG = "android-17.0.0_r1"
+AOSP_TAG = "android-17.0.0_r2"
 AOSP_PROJECTS = " \
     packages/modules/adb \
     system/core \
     system/libbase \
+    system/libprocinfo \
     system/logging \
     system/libziparchive \
     system/extras \

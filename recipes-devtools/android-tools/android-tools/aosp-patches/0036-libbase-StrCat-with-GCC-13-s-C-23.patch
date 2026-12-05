@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alex Kiernan <alex.kiernan@gmail.com>
+Date: Sat, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] libbase: StrCat with GCC 13's C++23
+
+StrCat() is only declared when __cplusplus >= 202302L, but GCC 13 reports
+202100L under -std=gnu++23 (only GCC 14 reports 202302L), although it and
+its libstdc++ implement everything StrCat() uses. libbase's own callers
+(logging_splitters.h, parsenetaddress.cpp, strings.cpp) then fail to build
+with a GCC 13 host compiler, as native builds on Ubuntu 24.04 use.
+
+Also declare it when the library has std::string::resize_and_overwrite,
+the newest feature it needs.
+
+Upstream-Status: Pending
+AI-Generated: Claude Opus 5.5 (Claude Code)
+Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
+---
+--- a/system/libbase/include/android-base/strings.h
++++ b/system/libbase/include/android-base/strings.h
+@@ -39,7 +39,8 @@ namespace base {
+ // This implementation is faster and more efficient than using StringPrintf, std::stringstream,
+ // sprintf, and std::format for string types. It's also faster than those functions for types that
+ // are trivially convertible to strings (for example with std::to_chars or std::to_string).
+-#if __cplusplus >= 202302L
++// GCC 13 implements this in -std=c++23 but reports __cplusplus as 202100L.
++#if __cplusplus >= 202302L || defined(__cpp_lib_string_resize_and_overwrite)
+ std::string StrCat(
+     std::string_view first,
+     std::string_view second,
+@@ -67,7 +68,7 @@ std::string StrCat(
+ 
+     return ret;
+ }
+-#endif  // __cplusplus >= 202302L
++#endif  // __cplusplus >= 202302L || defined(__cpp_lib_string_resize_and_overwrite)
+ 
+ // Splits a string into a vector of strings.
+ //

@@ -29,6 +29,9 @@ ADBD_SRC_FILES = \
   daemon/adb_wifi.cpp \
   daemon/auth.cpp \
   daemon/mdns.cpp \
+  daemon/mdns_pre37.cpp \
+  daemon/adb_wifi_pre37.cpp \
+  daemon/mdnsd_client.cpp \
   daemon/jdwp_service.cpp \
   daemon/logging.cpp \
   daemon/main.cpp \
@@ -60,6 +63,10 @@ LIBASYNCIO_SRC_FILES = libasyncio/AsyncIO.cpp
 
 LIBADBD_AUTH_SRC_FILES = libs/adbd_auth/adbd_auth.cpp
 
+# frameworks/native/libs/adbd_auth/Android.bp: libadbd_auth_proto, generated
+# by build/Makefile's protos
+LIBADBD_AUTH_PROTO_SRC_FILES = libs/adbd_auth/adbd_auth.pb.cc
+
 PLATFORM_SRC_FILES = \
   minijail.cpp \
   selinux.cpp \
@@ -77,9 +84,12 @@ SOURCES := \
   $(foreach source, $(LIBDIAGNOSE_USB_SRC_FILES), system/core/$(source)) \
   $(foreach source, $(LIBASYNCIO_SRC_FILES), system/core/$(source)) \
   $(foreach source, $(LIBADBD_AUTH_SRC_FILES), frameworks/native/$(source)) \
+  $(foreach source, $(LIBADBD_AUTH_PROTO_SRC_FILES), frameworks/native/$(source)) \
   $(foreach source, $(PLATFORM_SRC_FILES), build/platform/$(source)) \
 
-OBJECTS = $(SOURCES:.cpp=.$(NAME).o)
+OBJECTS_CPP = $(patsubst %.cpp,%.$(NAME).o,$(filter %.cpp,$(SOURCES)))
+OBJECTS_CC = $(patsubst %.cc,%.$(NAME).o,$(filter %.cc,$(SOURCES)))
+OBJECTS = $(OBJECTS_CPP) $(OBJECTS_CC)
 
 CXXFLAGS += \
   -Wno-narrowing \
@@ -99,6 +109,7 @@ CPPFLAGS += \
   -DADBD_USB_GADGET='"$(ADBD_USB_GADGET)"' \
   -DADBD_USB_UDC='"$(ADBD_USB_UDC)"' \
   -Ibuild/platform/include \
+  -Iframeworks/native/libs/adbd_auth \
   -Iframeworks/native/libs/adbd_auth/include/ \
   -Ipackages/modules/adb \
   -Ipackages/modules/adb/crypto/include \
@@ -137,6 +148,11 @@ LDFLAGS += \
   -Wl,--export-dynamic-symbol='__system_property_*' \
   -Wl,--export-dynamic-symbol=__android_log_is_debuggable \
 
+# Android API-level checks (daemon/auth.cpp's send_message_to_framework())
+# are clang's __builtin_available(android N, *), which off Android is true
+# through the "*"; GCC has no such builtin, so supply the same answer.
+CPPFLAGS += -D'__builtin_available(...)=1'
+
 ifeq ($(HAVE_SYSTEMD),1)
 LDFLAGS += -lsystemd
 CPPFLAGS += -DHAVE_SYSTEMD
@@ -158,5 +174,8 @@ STATIC_LIBS = \
 out/$(NAME): $(OBJECTS) $(STATIC_LIBS)
 	$(CXX) -o $@ $^ $(LDFLAGS)
 
-$(OBJECTS): %.$(NAME).o: %.cpp
+$(OBJECTS_CPP): %.$(NAME).o: %.cpp
+	$(CXX) -c -o $@ $< $(CXXFLAGS) $(CPPFLAGS)
+
+$(OBJECTS_CC): %.$(NAME).o: %.cc
 	$(CXX) -c -o $@ $< $(CXXFLAGS) $(CPPFLAGS)

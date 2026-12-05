@@ -14,9 +14,9 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 ---
 --- a/packages/modules/adb/daemon/usb_ffs.cpp
 +++ b/packages/modules/adb/daemon/usb_ffs.cpp
-@@ -235,10 +235,10 @@ static const struct {
+@@ -233,10 +233,10 @@ static const struct {
          __le16 code;
-         const char str1[sizeof(STR_INTERFACE_)];
+         const char str1[sizeof(ADB_USB_INTERFACE_NAME)];
      } __attribute__((packed)) lang0;
 -} __attribute__((packed)) strings = {
 +} __attribute__((packed)) ffs_strings = {
@@ -27,7 +27,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
          .str_count = cpu_to_le32(1),
          .lang_count = cpu_to_le32(1),
      },
-@@ -294,7 +294,7 @@ bool open_functionfs(android::base::uniq
+@@ -293,7 +293,7 @@ bool open_functionfs(android::base::uniq
              }
          }
  
