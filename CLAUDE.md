@@ -20,12 +20,15 @@ OE layer for android-tools from AOSP. See README.md.
 
 ## Branches
 
-- `main` is for master (blacksail); `wrynose` for wrynose. Changes land on
+- `main` is for master (garburn); `wrynose` for wrynose. Changes land on
   `main` and are merged into `wrynose`.
 - `wrynose` differs only where its oe-core requires: `LICENSE` with `&`
-  instead of SPDX `AND`, `LAYERSERIES_COMPAT`, and the README note about
-  what a wrynose stack needs. Keep it that way; when merging, carry the
-  `&` form over any new `LICENSE` line.
+  instead of SPDX `AND`, `conf/layer.conf` in the old `BBFILE_*` /
+  `LAYERDEPENDS_<collection>` form (master's bitbake wants `LAYERNAME`
+  and plain `LAYERDEPENDS`, which wrynose's bitbake doesn't understand),
+  and the README notes about what a wrynose stack needs. Keep it that way;
+  when merging, carry the `&` form over any new `LICENSE` line and keep
+  wrynose's `layer.conf`.
 
 ## Recipe
 

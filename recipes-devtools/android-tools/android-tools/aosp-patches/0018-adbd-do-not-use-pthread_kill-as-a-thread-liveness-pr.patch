@@ -40,7 +40,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 
 --- a/packages/modules/adb/daemon/usb.cpp
 +++ b/packages/modules/adb/daemon/usb.cpp
-@@ -147,6 +147,7 @@ struct UsbFfsConnection : public Connect
+@@ -145,6 +145,7 @@ struct UsbFfsConnection : public Connect
      UsbFfsConnection(unique_fd control, unique_fd read, unique_fd write,
                       std::promise<void> destruction_notifier)
          : worker_started_(false),
@@ -48,9 +48,9 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
            stopped_(false),
            destruction_notifier_(std::move(destruction_notifier)),
            control_fd_(std::move(control)),
-@@ -410,6 +411,14 @@ struct UsbFfsConnection : public Connect
+@@ -408,6 +409,14 @@ struct UsbFfsConnection : public Connect
              adb_thread_setname("UsbFfs-worker");
-             VLOG(USB) << "UsbFfs-worker thread spawned";
+             DLOG(USB) << "UsbFfs-worker thread spawned";
  
 +            // On EVERY exit path, not as a final statement: the SubmitRead
 +            // failure below returns early, and that is precisely a case
@@ -63,7 +63,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
              for (size_t i = 0; i < kUsbReadQueueDepth; ++i) {
                  read_requests_[i] = CreateReadBlock(next_read_id_++);
                  if (!SubmitRead(&read_requests_[i])) {
-@@ -439,8 +448,23 @@ struct UsbFfsConnection : public Connect
+@@ -437,8 +446,23 @@ struct UsbFfsConnection : public Connect
              return;
          }
  
@@ -88,7 +88,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
              int rc = pthread_kill(worker_thread_handle, kInterruptionSignal);
              if (rc != 0) {
                  LOG(ERROR) << "failed to send interruption signal to worker: " << strerror(rc);
-@@ -448,15 +472,6 @@ struct UsbFfsConnection : public Connect
+@@ -446,15 +470,6 @@ struct UsbFfsConnection : public Connect
              }
  
              std::this_thread::sleep_for(100ms);
@@ -104,7 +104,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
          }
  
          worker_thread_.join();
-@@ -691,6 +706,9 @@ struct UsbFfsConnection : public Connect
+@@ -689,6 +704,9 @@ struct UsbFfsConnection : public Connect
  
      bool worker_started_;
      std::thread worker_thread_;
