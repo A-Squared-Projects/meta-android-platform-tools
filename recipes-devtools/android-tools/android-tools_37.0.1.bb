@@ -22,11 +22,12 @@ SRC_URI = " \
     file://build;subdir=${BP} \
     file://android-tools-adbd.service \
 "
-AOSP_TAG = "android-17.0.0_r1"
+AOSP_TAG = "android-17.0.0_r2"
 AOSP_PROJECTS = " \
     packages/modules/adb \
     system/core \
     system/libbase \
+    system/libprocinfo \
     system/logging \
     system/libziparchive \
     system/extras \
@@ -65,8 +66,10 @@ LDFLAGS:append = " -L${STAGING_LIBDIR}/android"
 CFLAGS:append:libc-musl = " -DANDROID_HOST_MUSL"
 CXXFLAGS:append:libc-musl = " -DANDROID_HOST_MUSL"
 # The native tools are meant to work outside the build too, so they use the
-# host's dynamic linker rather than uninative's.
-LDFLAGS:remove:class-native = "-Wl,--dynamic-linker=${UNINATIVE_LOADER}"
+# host's dynamic linker rather than uninative's. Not a :remove: that enters
+# the task hashes only once uninative has unpacked its loader, so a fresh
+# TMPDIR's tasks change hash mid-build.
+LDFLAGS:class-native = "${@' '.join(f for f in d.getVar('TARGET_LDFLAGS').split() if not f.startswith('-Wl,--dynamic-linker='))}"
 
 PACKAGECONFIG ??= "${@bb.utils.filter('DISTRO_FEATURES', 'systemd', d)}"
 PACKAGECONFIG[systemd] = "HAVE_SYSTEMD=1,,systemd"

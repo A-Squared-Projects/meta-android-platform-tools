@@ -35,7 +35,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
  #endif
 --- a/packages/modules/adb/daemon/main.cpp
 +++ b/packages/modules/adb/daemon/main.cpp
-@@ -36,7 +36,7 @@
+@@ -35,7 +35,7 @@
  #include <android-base/stringprintf.h>
  #include <android-base/strings.h>
  
@@ -44,16 +44,16 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
  #include <libminijail.h>
  #include <log/log_properties.h>
  #include <scoped_minijail.h>
-@@ -59,7 +59,7 @@
- #include "daemon/transport_daemon.h"
- #include "daemon/watchdog.h"
+@@ -62,7 +62,7 @@
+ #include <com_android_adbd_flags.h>
+ #endif
  
 -#if defined(__ANDROID__)
 +#if defined(__linux__)  // Android, or Linux with build/platform
  static const char* root_seclabel = nullptr;
  static const char* tim_seclabel = nullptr;
  
-@@ -219,7 +219,7 @@ int adbd_main() {
+@@ -267,7 +267,7 @@ int adbd_main() {
      // descriptor will always be open.
      adbd_cloexec_auth_socket();
  
@@ -62,8 +62,8 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
      bool device_unlocked = android::base::GetProperty("ro.boot.verifiedbootstate", "") == "orange";
      if (device_unlocked || __android_log_is_debuggable()) {
  #if defined(__ANDROID_RECOVERY__)
-@@ -245,7 +245,7 @@ int adbd_main() {
-           " unchanged.\n");
+@@ -293,7 +293,7 @@ int adbd_main() {
+                      " unchanged.";
      }
  
 -#if defined(__ANDROID__)
@@ -71,7 +71,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
      drop_privileges();
  #endif
  
-@@ -260,7 +260,7 @@ int adbd_main() {
+@@ -308,7 +308,7 @@ int adbd_main() {
  
      bool is_usb = false;
  
@@ -80,7 +80,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
      if (access(USB_FFS_ADB_EP0, F_OK) == 0) {
          // Listen on USB.
          usb_init();
-@@ -340,7 +340,7 @@ int main(int argc, char** argv) {
+@@ -355,7 +355,7 @@ int main(int argc, char** argv) {
          }
  
          switch (c) {
@@ -102,7 +102,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
  void restart_tcp_service(unique_fd fd, int port);
 --- a/packages/modules/adb/daemon/services.cpp
 +++ b/packages/modules/adb/daemon/services.cpp
-@@ -290,7 +290,7 @@ unique_fd daemon_service_to_fd(std::stri
+@@ -328,7 +328,7 @@ unique_fd daemon_service_to_fd(std::stri
      }
  #endif
  

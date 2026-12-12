@@ -38,6 +38,8 @@ ADB_SRC_FILES = \
 
 # packages/modules/adb/Android.bp
 LIBADB_host_SRC_FILES := \
+  client/blame_kill.cpp \
+  client/adbusb/adb_usb_connection.cpp \
   client/auth.cpp \
   client/adb_wifi.cpp \
   client/usb_libusb.cpp \
@@ -54,6 +56,7 @@ LIBADB_host_SRC_FILES := \
   \
   client/usb_linux.cpp \
   client/usb_linux_netlink.cpp \
+  client/adbusb/linux.cpp \
 
 LOCAL_SRC_FILES := \
   $(ADB_SRC_FILES) \
@@ -61,17 +64,24 @@ LOCAL_SRC_FILES := \
 
 LIBDIAGNOSE_USB_SRC_FILES = diagnose_usb/diagnose_usb.cpp
 
+# system/libprocinfo/Android.bp, for client/blame_kill.cpp
+LIBPROCINFO_SRC_FILES = process.cpp
+
 GEN := dummy.cpp
 
 SOURCES := \
   $(foreach source, $(LOCAL_SRC_FILES), packages/modules/adb/$(source)) \
   $(foreach source, $(LIBDIAGNOSE_USB_SRC_FILES), system/core/$(source)) \
+  $(foreach source, $(LIBPROCINFO_SRC_FILES), system/libprocinfo/$(source)) \
   $(foreach source, $(GEN), out/$(source)) \
 
 SOURCES_CPP = $(filter %.cpp,$(SOURCES))
 OBJECTS_CPP = $(SOURCES_CPP:.cpp=.o)
 SOURCES_CC = $(filter %.cc,$(SOURCES))
 OBJECTS_CC = $(SOURCES_CC:.cc=.o)
+
+# protobuf's headers bring in abseil's LOG()/CHECK() macros; keep libbase's.
+CPPFLAGS += -include build/platform/include/no-abseil-log-macros.h
 
 CPPFLAGS += \
   -D_GNU_SOURCE \
@@ -90,6 +100,7 @@ CPPFLAGS += \
   -Isystem/core/include \
   -Isystem/core/libcrypto_utils/include \
   -Isystem/libbase/include \
+  -Isystem/libprocinfo/include \
   -Isystem/libziparchive/include \
   \
   -I$(SYSROOT)/usr/include/android \

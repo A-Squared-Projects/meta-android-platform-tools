@@ -11,7 +11,7 @@ Upstream-Status: Inappropriate [inherited from Debian's android-platform-tools p
 
 --- a/packages/modules/adb/daemon/usb.cpp
 +++ b/packages/modules/adb/daemon/usb.cpp
-@@ -49,7 +49,9 @@
+@@ -47,7 +47,9 @@
  #include "adb_unique_fd.h"
  #include "adb_utils.h"
  #include "apacket_reader.h"
@@ -21,7 +21,7 @@ Upstream-Status: Inappropriate [inherited from Debian's android-platform-tools p
  #include "daemon/usb_ffs.h"
  #include "sysdeps/chrono.h"
  #include "transfer_id.h"
-@@ -725,6 +727,7 @@ struct UsbFfsConnection : public Connect
+@@ -723,6 +725,7 @@ struct UsbFfsConnection : public Connect
  static void usb_ffs_open_thread() {
      adb_thread_setname("usb ffs open");
  
@@ -29,7 +29,7 @@ Upstream-Status: Inappropriate [inherited from Debian's android-platform-tools p
      // When the device is acting as a USB host, we'll be unable to bind to the USB gadget on kernels
      // that don't carry a downstream patch to enable that behavior.
      //
-@@ -738,6 +741,7 @@ static void usb_ffs_open_thread() {
+@@ -736,6 +739,7 @@ static void usb_ffs_open_thread() {
          // Return false (i.e. break out of PropertyMonitor::Run) when the property != 1.
          return android::base::ParseBool(value) == android::base::ParseBoolResult::kTrue;
      });
@@ -37,15 +37,15 @@ Upstream-Status: Inappropriate [inherited from Debian's android-platform-tools p
  
      while (true) {
          unique_fd control;
-@@ -748,11 +752,13 @@ static void usb_ffs_open_thread() {
+@@ -746,11 +750,13 @@ static void usb_ffs_open_thread() {
              continue;
          }
  
 +#if defined(__ANDROID__)
          if (android::base::GetBoolProperty(kPropertyUsbDisabled, false)) {
-             VLOG(USB) << "pausing USB due to " << kPropertyUsbDisabled;
+             DLOG(USB) << "pausing USB due to " << kPropertyUsbDisabled;
              prop_mon.Run();
-             VLOG(USB) << "resuming USB";
+             DLOG(USB) << "resuming USB";
          }
 +#endif
  

@@ -31,11 +31,15 @@ dirs:
 # The makefiles compile the generated protobuf sources but don't generate them.
 ADB_PROTOS := $(wildcard packages/modules/adb/proto/*.proto)
 FASTDEPLOY_PROTOS := $(wildcard packages/modules/adb/fastdeploy/proto/*.proto)
+ADBD_AUTH_PROTOS := frameworks/native/libs/adbd_auth/adbd_auth.proto
 
-protos: $(ADB_PROTOS:.proto=.pb.cc) $(FASTDEPLOY_PROTOS:.proto=.pb.cc)
+protos: $(ADB_PROTOS:.proto=.pb.cc) $(FASTDEPLOY_PROTOS:.proto=.pb.cc) $(ADBD_AUTH_PROTOS:.proto=.pb.cc)
 
 packages/modules/adb/proto/%.pb.cc: packages/modules/adb/proto/%.proto
 	$(PROTOC) --proto_path=packages/modules/adb/proto --cpp_out=packages/modules/adb/proto $<
 
 packages/modules/adb/fastdeploy/proto/%.pb.cc: packages/modules/adb/fastdeploy/proto/%.proto
 	$(PROTOC) --proto_path=packages/modules/adb --cpp_out=packages/modules/adb $<
+
+frameworks/native/libs/adbd_auth/%.pb.cc: frameworks/native/libs/adbd_auth/%.proto
+	$(PROTOC) --proto_path=frameworks/native/libs/adbd_auth --cpp_out=frameworks/native/libs/adbd_auth $<

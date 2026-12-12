@@ -22,7 +22,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 ---
 --- a/packages/modules/adb/adb.h
 +++ b/packages/modules/adb/adb.h
-@@ -255,3 +255,9 @@ bool is_usb_enabled();
+@@ -266,3 +266,9 @@ bool is_usb_enabled();
  #endif
  
  void usb_init();
@@ -34,7 +34,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 +#endif
 --- a/packages/modules/adb/daemon/main.cpp
 +++ b/packages/modules/adb/daemon/main.cpp
-@@ -45,6 +45,12 @@
+@@ -44,6 +44,12 @@
  #include "selinux/android.h"
  #endif
  
@@ -47,7 +47,7 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
  #include "adb.h"
  #include "adb_auth.h"
  #include "adb_listeners.h"
-@@ -185,6 +191,27 @@ static void drop_privileges() {
+@@ -188,6 +194,27 @@ static void drop_privileges() {
  }
  #endif
  
@@ -72,12 +72,12 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 +    });
 +}
 +
- static void setup_adb(const std::vector<std::string>& addrs) {
- #if defined(__ANDROID__)
-     // Get the first valid port from addrs and register it with mDNS.
-@@ -311,6 +338,12 @@ int adbd_main() {
+ static bool should_use_both_tcp_port_and_listen_addrs() {
+ #if (defined(__ANDROID__) && !defined(__ANDROID_RECOVERY__))
+     return com::android::adbd::flags::adbd_use_both_tcp_port_and_listen_addrs();
+@@ -325,6 +352,12 @@ int adbd_main() {
      init_jdwp();
-     D("adbd_main(): post init_jdwp()");
+     DLOG(ADB) << "adbd_main(): post init_jdwp()";
  
 +    // On USB, readiness is signalled from the USB thread once functionfs is
 +    // serviced; usb_init() has only started that thread.
@@ -85,12 +85,12 @@ Signed-off-by: Alex Kiernan <alex.kiernan@gmail.com>
 +        adbd_notify_ready();
 +    }
 +
-     D("Event loop starting");
+     DLOG(ADB) << "Event loop starting";
      fdevent_loop();
  
 --- a/packages/modules/adb/daemon/usb.cpp
 +++ b/packages/modules/adb/daemon/usb.cpp
-@@ -786,6 +786,12 @@ static void usb_ffs_open_thread() {
+@@ -784,6 +784,12 @@ static void usb_ffs_open_thread() {
                  std::move(control), std::move(bulk_out), std::move(bulk_in),
                  std::move(destruction_notifier)));
          register_transport(transport);
