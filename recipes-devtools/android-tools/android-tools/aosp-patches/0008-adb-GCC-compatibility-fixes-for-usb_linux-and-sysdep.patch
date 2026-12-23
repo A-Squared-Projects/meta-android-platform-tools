@@ -1,7 +1,7 @@
 From 67a400310c07fad8f9ecc0058203942237ab6325 Mon Sep 17 00:00:00 2001
 From: Etienne Cordonnier <ecordonnier@snap.com>
 Date: Wed, 10 Jun 2026 00:00:00 +0000
-Subject: [PATCH] adb: GCC compatibility fixes for usb_linux, sysdeps, and adbd
+Subject: [PATCH] adb: GCC compatibility fixes for usb_linux and sysdeps
 
 GCC-specific issues when building adb/adbd with GCC instead of Clang:
 
@@ -10,14 +10,11 @@ GCC-specific issues when building adb/adbd with GCC instead of Clang:
    rejects this as a hard error. Introduce usbdevfs_urb_bulk, a copy of the
    struct without the FAM, for use in embedding contexts.
 
-2. sysdeps.h uses #define write/pwrite to redirect callers to adb_write/
-   adb_pwrite. GCC's newer abseil in the native sysroot calls ostream::write()
-   which gets incorrectly macro-expanded. Replace the #define redirects with
-   #pragma GCC poison.
-
-3. adbd.mk links -lprotobuf but with protobuf 6.x the abseil log helpers are
-   no longer pulled in transitively. Add -labsl_log_internal_message and
-   -labsl_log_internal_check_op explicitly.
+2. sysdeps.h #defines write and pwrite to ___xxx_write/___xxx_pwrite, to
+   catch callers that should use adb_write/adb_pwrite. The macros also
+   rename member functions such as std::ostream::write() in headers
+   included afterwards (abseil's, from the sysroot), which breaks the
+   build. Drop the two macro pairs.
 
 Upstream-Status: Inappropriate [OE-specific, GCC compat]
 
