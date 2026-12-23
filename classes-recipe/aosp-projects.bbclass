@@ -35,8 +35,8 @@ SRC_URI += "${@aosp_src_uri(d)}"
 SRCREV_FORMAT ?= "${@aosp_srcrev_name(d.getVar('AOSP_PROJECTS').split()[0])}"
 
 addtask do_update_aosp_srcrevs
-do_update_aosp_srcrevs[nostamp] = "1"
-do_update_aosp_srcrevs[network] = "1"
+do_update_aosp_srcrevs[nostamp] = "True"
+do_update_aosp_srcrevs[network] = "True"
 do_update_aosp_srcrevs[doc] = "Pin each of AOSP_PROJECTS to AOSP_TAG in ${THISDIR}/${BPN}-aosp-srcrevs.inc"
 
 RECIPE_UPGRADE_EXTRA_TASKS += "do_update_aosp_srcrevs"
