@@ -64,6 +64,7 @@ CPPFLAGS += \
   -Isystem/libbase/include \
   -Isystem/libziparchive/include \
   -Isystem/tools/mkbootimg/include/bootimg \
+  -Iexternal/boringssl/src/include \
   \
   -I$(SYSROOT)/usr/include/android \
 
@@ -71,7 +72,6 @@ LDFLAGS += \
   -Lout \
   -Wl,-rpath='$$ORIGIN/../lib/android' \
   out/libbase.so.0 \
-  -l:libcrypto.so.0 \
   out/libcutils.so.0 \
   out/liblog.so.0 \
   -lpthread \
@@ -84,6 +84,7 @@ LDFLAGS += \
 STATIC_LIBS = \
   out/libadb.a \
   out/extras/libext4_utils.a \
+  out/libcrypto.a \
 
 out/$(NAME): $(OBJECTS) $(STATIC_LIBS)
 	$(CXX) -o $@ $^ $(LDFLAGS)

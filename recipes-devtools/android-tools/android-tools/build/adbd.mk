@@ -127,6 +127,7 @@ CPPFLAGS += \
   -Isystem/core/libcutils/include \
   -Isystem/libbase/include \
   -Isystem/logging/liblog/include \
+  -Iexternal/boringssl/src/include \
   \
   -I$(SYSROOT)/usr/include/android \
 
@@ -137,7 +138,6 @@ LDFLAGS += \
   -lbrotlidec \
   -lbrotlienc \
   -lcap \
-  -l:libcrypto.so.0 \
   -lcutils \
   -llog \
   -llz4 \
@@ -145,7 +145,6 @@ LDFLAGS += \
   -labsl_log_internal_message \
   -labsl_log_internal_check_op \
   -lresolv \
-  -l:libssl.so.0 \
   -lzstd \
   -pie \
   -Wl,--export-dynamic-symbol='__system_property_*' \
@@ -173,6 +172,8 @@ endif
 STATIC_LIBS = \
   out/libadb.a \
   out/libcrypto_utils.a \
+  out/libssl.a \
+  out/libcrypto.a \
 
 out/$(NAME): $(OBJECTS) $(STATIC_LIBS)
 	$(CXX) -o $@ $^ $(LDFLAGS)

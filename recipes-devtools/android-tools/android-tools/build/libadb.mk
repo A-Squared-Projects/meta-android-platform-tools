@@ -100,6 +100,7 @@ CPPFLAGS += \
   -Isystem/core/libcrypto_utils/include \
   -Isystem/core/libcutils/include \
   -Isystem/libbase/include \
+  -Iexternal/boringssl/src/include \
   \
   -I$(SYSROOT)/usr/include/android \
 

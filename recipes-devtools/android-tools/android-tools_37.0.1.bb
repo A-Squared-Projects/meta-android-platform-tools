@@ -4,7 +4,8 @@ mkbootimg as native tools. Built from AOSP sources with a make-based build \
 in place of Soong."
 HOMEPAGE = "https://developer.android.com/tools/releases/platform-tools"
 SECTION = "console/utils"
-# What's compiled: Apache-2.0 for nearly all of it; BSD-2-Clause in fastboot
+# What's compiled: Apache-2.0 for nearly all of it, BoringSSL (and the
+# fiat-crypto code it includes) among it; BSD-2-Clause in fastboot
 # and libcutils' sockets.cpp; ISC for libcutils' strlcpy.c; MIT for the
 # bundled fmtlib, linked into libbase.
 LICENSE = "Apache-2.0 & BSD-2-Clause & ISC & MIT"
@@ -13,6 +14,8 @@ LIC_FILES_CHKSUM = " \
     file://system/core/fastboot/fastboot.cpp;beginline=1;endline=27;md5=b058d490dbbeb4d350e3a04f7bdb7444 \
     file://system/core/libcutils/strlcpy.c;beginline=1;endline=15;md5=f800c066486863c8a78974152f69b5ed \
     file://external/fmtlib/LICENSE;md5=b9257785fc4f3803a4b71b76c1412729 \
+    file://external/boringssl/src/LICENSE;md5=0131a611be3a37729f61e0b26319da57 \
+    file://external/boringssl/src/third_party/fiat/LICENSE;md5=7a7086e01a29257a15f3b0c9a42a12ff \
 "
 
 # The AOSP projects the build uses, straight from android.googlesource.com at
@@ -34,6 +37,7 @@ AOSP_PROJECTS = " \
     system/fs/fs_mgr \
     system/tools/mkbootimg \
     external/avb \
+    external/boringssl \
     external/fmtlib \
     frameworks/native \
 "
@@ -42,7 +46,7 @@ require ${BPN}-aosp-srcrevs.inc
 require android-tools-aosp-patches.inc
 S = "${UNPACKDIR}/${BP}"
 
-DEPENDS = "android-libboringssl brotli libcap libusb1 lz4 protobuf protobuf-native zlib zstd"
+DEPENDS = "brotli libcap libusb1 lz4 protobuf protobuf-native zlib zstd"
 # libziparchive and fastboot (native only) include <gtest/gtest_prod.h> for
 # FRIEND_TEST; header only, nothing links it.
 DEPENDS:append:class-native = " googletest"
@@ -59,8 +63,7 @@ ARM_INSTRUCTION_SET:armv4 = "arm"
 ARM_INSTRUCTION_SET:armv5 = "arm"
 
 CFLAGS:append = " -fPIC"
-CXXFLAGS:append = " -fPIC -std=gnu++23 -D_Nonnull= -D_Nullable= -I${STAGING_INCDIR}/boringssl"
-LDFLAGS:append = " -L${STAGING_LIBDIR}/android"
+CXXFLAGS:append = " -fPIC -std=gnu++23 -D_Nonnull= -D_Nullable="
 # libbase's endian.h and threads.h take their musl branch on this define,
 # which Soong sets; without it they fall through to the Windows one.
 CFLAGS:append:libc-musl = " -DANDROID_HOST_MUSL"
@@ -194,7 +197,7 @@ FILES:${PN}-adbd = " \
 # adbd's libraries live in ${libdir}/android and are found via its rpath.
 PRIVATE_LIBS:${PN} = "liblog.so.0 libbase.so.0 libcutils.so.0"
 
-RDEPENDS:${PN}:class-target = "android-tools-conf-configfs android-libboringssl"
+RDEPENDS:${PN}:class-target = "android-tools-conf-configfs"
 RDEPENDS:${PN}-adbd += "${PN}"
 RRECOMMENDS:${PN}-adbd += "kernel-module-libcomposite kernel-module-usb-f-fs"
 

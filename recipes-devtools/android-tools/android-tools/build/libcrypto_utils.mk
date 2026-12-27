@@ -7,6 +7,7 @@ OBJECTS = $(SOURCES:.cpp=.o)
 CPPFLAGS += \
   -Isystem/core/include \
   -Isystem/core/libcrypto_utils/include \
+  -Iexternal/boringssl/src/include \
   \
   -I$(SYSROOT)/usr/include/android \
 
